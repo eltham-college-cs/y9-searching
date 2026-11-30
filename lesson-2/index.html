@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binary Search Simulator · Y9 Searching</title><style>
+/* Layout: Eltham workbook frame (navy band header, white section cards). Each task = a stack of
+   one-line build rows, then the whole program assembled underneath with braces added automatically. */
+:root{
+  --navy9:#0A1B2E;--navy7:#163351;--navy5:#2A5A8C;--navy1:#D7E3EF;
+  --gold5:#C89B3C;--gold3:#E3C783;--gold7:#8A6520;
+  --paper:#F7F8FA;--card:#FFFFFF;--ink:#1A1D21;--muted:#555D68;--line:#E3E8EF;--frame:#B9C3CF;
+  --ok:#1F7A4D;--okbg:#E6F4EC;--bad:#B3261E;--badbg:#FCE9E7;--warn:#8A5A00;--warnbg:#FDF1D9;
+  --code-bg:#0E2033;--code-fg:#E4EAF1;--code-dim:#5E7389;--code-kw:#6FB3F2;--code-str:#E8A17A;--code-num:#B5CEA8;--code-fn:#E7DB9B;--code-type:#5FD1BC;--code-brace:#C89B3C;
+  --display:Georgia,"Times New Roman",serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+[hidden]{display:none!important}
+img{max-width:100%}
+body{background:var(--paper);color:var(--ink);font:16px/1.45 var(--body)}
+h1,h2,h3{font-family:var(--display);color:var(--navy9);font-weight:400;margin:0;text-wrap:balance}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+header.top{background:var(--navy9);color:#fff;margin-bottom:22px}
+header.top .wrap{padding-block:22px 26px}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold3)}
+header.top h1{color:#fff;font-size:clamp(30px,5vw,44px);margin:6px 0 10px}
+header.top p{color:var(--navy1);margin:0;max-width:720px}
+.idrow{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;align-items:flex-end}
+.idrow label{display:flex;flex-direction:column;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--gold3)}
+.idrow input{margin-top:4px;padding:8px 10px;border-radius:8px;border:1px solid var(--navy5);background:var(--navy7);color:#fff;font:inherit;min-width:200px}
+.teacherbar{margin-top:14px;display:none;gap:10px;flex-wrap:wrap;align-items:center;background:var(--navy7);border:1px dashed var(--gold5);border-radius:10px;padding:8px 12px;color:var(--gold3);font-size:14px}
+body.teacher .teacherbar{display:flex}
+.teacherbar code{background:var(--navy9);color:#fff;padding:2px 8px;border-radius:6px;font-family:var(--mono)}
+
+section.act{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:22px}
+section.act>header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+section.act>header h2{font-size:28px;margin-right:6px}
+.num{display:inline-block;width:30px;height:30px;border-radius:15px;background:var(--gold5);color:var(--navy9);text-align:center;line-height:30px;font-weight:700;font-size:15px}
+.pill{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;padding:4px 10px;border-radius:999px;background:var(--gold5);color:var(--navy9)}
+.pill.navy{background:var(--navy9);color:var(--gold3)}
+.pill.model{background:#E3EEFB;color:#2F6FD6}
+.badge{margin-left:auto;font-size:13px;font-weight:700;color:var(--muted)}
+.badge.done{color:var(--ok)}
+.howto{color:var(--muted);font-size:15px;margin:0 0 14px;max-width:70ch}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.rules span{font-size:13px;background:var(--warnbg);color:var(--warn);border-radius:8px;padding:5px 10px;font-weight:600}
+
+/* locked */
+.lockpanel{display:none}
+section.locked .lockpanel{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--paper);border:2px dashed var(--frame);border-radius:10px;padding:14px}
+section.locked .lockpanel p{margin:0;flex-basis:100%;color:var(--muted)}
+section.locked .secbody{display:none}
+.lockpanel input{font:inherit;font-family:var(--mono);text-transform:uppercase;padding:8px 10px;border-radius:8px;border:1px solid var(--frame);width:140px}
+.lockmsg{color:var(--bad);font-weight:700;font-size:14px}
+
+/* build rows */
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);transition:background .15s,border-color .15s}
+.row .ln{width:30px;height:30px;border-radius:15px;background:var(--navy9);color:var(--gold3);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.row .main{min-width:0;display:flex;flex-direction:column;gap:6px}
+.row .task{font-weight:600;color:var(--navy9)}
+.row .task code,.howto code,.fb code,.hintbox code{font-family:var(--mono);font-size:.92em;background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:0 4px;color:var(--navy7)}
+.erl{font-family:var(--mono);font-size:13px;color:#1F4FA8;background:#EEF3FB;border-radius:6px;padding:3px 8px;align-self:flex-start;max-width:100%;overflow-x:auto;white-space:pre}
+.erl b{font-family:var(--body);font-size:11px;letter-spacing:.08em;color:var(--navy5);margin-right:6px}
+.entry{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.indent{font-family:var(--mono);color:var(--frame);font-size:14px;white-space:pre;user-select:none}
+.entry input{flex:1 1 280px;min-width:0;font-family:var(--mono);font-size:15px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--frame);background:#FBFCFD;color:var(--ink)}
+.entry input:focus{outline:3px solid var(--gold3);outline-offset:1px;border-color:var(--navy5)}
+.entry input:disabled{background:var(--paper);color:var(--muted)}
+.row.right{background:var(--okbg);border-color:#BFE0CC}
+.row.right input{border-color:var(--ok);background:#fff}
+.row.wrong{background:var(--badbg);border-color:#F2C2BD}
+.row.wrong input{border-color:var(--bad)}
+.row.waiting{opacity:.55}
+.row.given{background:var(--paper)}
+.row.given .ln{background:var(--frame);color:#fff}
+.row.note{background:transparent;border-style:dashed;padding:6px 12px}
+.row.note .ln{background:transparent;color:var(--gold7)}
+.givencode{font-family:var(--mono);font-size:14px;color:var(--navy7);white-space:pre;overflow-x:auto}
+.givenlabel{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+button.btn{font:inherit;font-weight:700;font-size:14px;border-radius:8px;padding:8px 14px;cursor:pointer;border:1px solid var(--navy9);background:var(--navy9);color:#fff}
+button.btn.ghost{background:#fff;color:var(--navy9)}
+button.btn.gold{background:var(--gold5);border-color:var(--gold5);color:var(--navy9)}
+button.btn.model{display:none;background:#E3EEFB;border-color:#2F6FD6;color:#2F6FD6}
+body.teacher button.btn.model{display:inline-block}
+button.btn:disabled{opacity:.45;cursor:default}
+button.btn:focus-visible{outline:3px solid var(--gold3);outline-offset:2px}
+.fb{font-size:15px;font-weight:600;min-height:0}
+.fb.good{color:var(--ok)}
+.fb.bad{color:var(--bad)}
+.fb.tip{color:var(--warn)}
+.hintbox{font-size:14px;color:var(--warn);background:var(--warnbg);border-radius:8px;padding:6px 10px}
+
+/* assembled program */
+.prog{margin-top:18px}
+.proghead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.proghead h3{font-size:20px}
+.legend{font-size:13px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.legend i{font-style:normal;font-family:var(--mono);font-weight:700}
+.code{background:var(--code-bg);color:var(--code-fg);border-radius:12px;padding:14px 0;overflow-x:auto;font-family:var(--mono);font-size:14.5px;line-height:1.6}
+.code .cl{display:flex;white-space:pre;padding:0 16px;min-width:max-content}
+.code .cl .src{white-space:pre}
+.code .cl .g{color:var(--code-dim);width:2.5em;text-align:right;margin-right:1.2em;flex:none;user-select:none}
+.code .cl.cur{background:rgba(200,155,60,.18);box-shadow:inset 4px 0 0 var(--gold5)}
+.code .ph{color:var(--code-dim);font-style:italic}
+.code .br{color:var(--code-brace);opacity:.85}
+.code .k{color:var(--code-kw)}.code .s{color:var(--code-str)}.code .n{color:var(--code-num)}.code .f{color:var(--code-fn)}.code .t{color:var(--code-type)}
+.donebar{display:none;margin-top:14px;background:var(--navy9);color:#fff;border-radius:12px;padding:14px 16px;gap:12px;flex-wrap:wrap;align-items:center}
+.donebar.on{display:flex}
+.donebar p{margin:0;color:var(--navy1);flex:1 1 260px}
+.donebar strong{color:var(--gold3)}
+.tryit{display:none;margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--paper)}
+.tryit.on{display:block}
+.tryit h3{font-family:var(--body);font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--gold7);text-transform:uppercase;margin-bottom:8px}
+.tryrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tryrow textarea{font-family:var(--mono);font-size:14px;padding:6px 8px;border-radius:8px;border:1px solid var(--frame);min-width:0;flex:0 1 260px;height:60px;resize:vertical}
+.console{font-family:var(--mono);font-size:14px;background:var(--code-bg);color:#7FD49B;border-radius:8px;padding:8px 12px;flex:1 1 220px;min-height:38px;white-space:pre-wrap}
+.unlockcode{flex-basis:100%;border-top:1px solid var(--navy5);padding-top:10px;color:var(--navy1);font-size:15px}
+.unlockcode b{font-family:var(--mono);font-size:18px;letter-spacing:.12em;color:var(--navy9);background:var(--gold3);padding:2px 10px;border-radius:6px;margin-left:6px}
+details.trace{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+details.trace summary{cursor:pointer;padding:12px 14px;font-weight:700;color:var(--navy9);display:flex;gap:10px;align-items:center;flex-wrap:wrap;list-style:none}
+details.trace summary::-webkit-details-marker{display:none}
+details.trace summary::before{content:"▸";color:var(--gold5);transition:transform .15s}
+details.trace[open] summary::before{transform:rotate(90deg)}
+details.trace summary .pill{margin-left:0}
+.tbadge{margin-left:auto;font-size:13px;font-weight:700;color:var(--muted)}
+.tbadge.done{color:var(--ok)}
+.pill.must{background:var(--bad);color:#fff;border-color:var(--bad)}
+input.givencell{background:var(--paper)!important;color:var(--muted)}
+.tbody{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
+.tdata{font-family:var(--mono);font-size:14px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 10px;align-self:flex-start;max-width:100%;overflow-x:auto;white-space:pre}
+.tscroll{overflow-x:auto}
+table.tt{border-collapse:collapse;min-width:100%;font-variant-numeric:tabular-nums}
+table.tt th{background:var(--navy9);color:#fff;font-family:var(--mono);font-weight:600;font-size:14px;padding:7px 10px;text-align:center;white-space:nowrap}
+table.tt td{border:1px solid var(--line);padding:4px}
+table.tt input{width:100%;min-width:64px;font-family:var(--mono);font-size:15px;text-align:center;padding:6px;border-radius:6px;border:1.5px solid var(--frame);background:#FBFCFD;color:var(--ink)}
+table.tt input:focus{outline:3px solid var(--gold3);outline-offset:0}
+table.tt input.right{border-color:var(--ok);background:var(--okbg)}
+table.tt input.wrong{border-color:var(--bad);background:var(--badbg)}
+.tout{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tout label{font-weight:700;color:var(--navy9);font-size:14px}
+.tout input{font-family:var(--mono);font-size:15px;padding:6px 8px;border-radius:6px;border:1.5px solid var(--frame);flex:0 1 240px;min-width:0}
+.tout input.right{border-color:var(--ok);background:var(--okbg)}
+.tout input.wrong{border-color:var(--bad);background:var(--badbg)}
+.status{font-size:13px;color:var(--muted);margin-top:24px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media (max-width:640px){
+  section.act{padding:16px 12px}
+  section.act>header h2{font-size:23px}
+  .row{grid-template-columns:28px minmax(0,1fr);padding:8px}
+  .row .ln{width:26px;height:26px;font-size:13px}
+  .indent{display:none}
+}
+/* route chooser + brief (house style from Y10 L2 2.3) */
+.routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.route{display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px 18px;cursor:pointer}
+.route:hover,.route:focus-visible{border-color:var(--navy5);outline:none;box-shadow:0 0 0 3px var(--gold3)}
+.route.on{border-color:var(--gold5);background:#FFFBF1}
+.route .rk{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--gold7)}
+.route .rt{font-family:var(--display);font-size:22px;color:var(--navy9)}
+.route .rd{color:var(--muted);font-size:15px}
+section.act.off{display:none}
+body.teacher section.act.off{display:block}
+h3.sub{font-size:20px;margin:18px 0 8px}
+h3.sub .mini{font-family:var(--body);font-size:13px;color:var(--muted);margin-left:8px}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:720px){.twocol{grid-template-columns:1fr}}
+.console.sample{color:#E4EAF1;font-size:14px;line-height:1.5;white-space:pre;min-height:0}
+ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+ol.steps code,.reqs code,ul.ext code{font-family:var(--mono);font-size:.92em;background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:0 4px;color:var(--navy7)}
+.reqs{display:flex;flex-direction:column;gap:6px}
+.req{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer}
+.req input{width:20px;height:20px;margin-top:1px;accent-color:var(--ok);flex:none}
+.req:has(input:checked){background:var(--okbg);border-color:#BFE0CC}
+.req b{color:var(--gold7);margin-right:4px}
+.code.small{font-size:13.5px;padding:10px 0}
+table.plan td{padding:6px 8px;font-size:14px}
+table.plan input{text-align:left}
+.switch{font-size:14px;color:var(--muted);margin-top:10px}
+.switch button{font:inherit;color:var(--navy5);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.cards{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:10px 0 6px}
+.cw{display:flex;flex-direction:column;align-items:center;gap:4px}
+.cw .ix{font-size:12px;font-weight:700;color:var(--gold7);letter-spacing:.05em}
+.c{width:64px;height:64px;border-radius:10px;background:var(--navy7);color:var(--gold3);font:700 26px var(--display);display:flex;align-items:center;justify-content:center;border:3px solid transparent;cursor:default;transition:all .15s}
+button.c{cursor:pointer;font:700 26px var(--display)}
+button.c:hover{border-color:var(--gold3)}
+.c.open{background:#fff;color:var(--ink);border-color:var(--frame)}
+.c.mid{background:#fff;color:var(--ink);border-color:var(--bad)}
+.c.hit{background:#fff;color:var(--ink);border-color:var(--ok)}
+.c.out{background:#D9DDE3;color:#8A93A0;opacity:.75}
+.c.sorted{background:var(--ok);color:#fff}
+.c.cur{background:var(--gold3);color:var(--navy9);transform:translateY(-10px)}
+.ptr{font-size:11px;font-weight:700;color:var(--navy5);min-height:14px}
+.gap{width:18px;height:64px;border-radius:6px;border:2px dashed var(--gold5);background:var(--warnbg);cursor:pointer;padding:0}
+.gap:hover{background:var(--gold3)}
+.divider{width:4px;height:76px;background:var(--gold5);border-radius:2px;margin:0 4px}
+.status{font-size:16px;margin:8px 0;min-height:24px}
+.decide{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.targets{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.targets .lab{font-weight:700;color:var(--navy9);margin-right:4px}
+.logbox{font-family:var(--mono);font-size:14px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;white-space:pre-wrap;min-height:20px}
+.score{font-weight:700;color:var(--ok)}
+.foot{display:flex;gap:12px;align-items:center;color:var(--muted);font-size:14px}
+</style></head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="kicker">Year 9 · Computer Science · Searching · Binary search</div><h1>Binary Search Simulator</h1><p>Task 4 from today's lesson. <b>Part 1</b>: be the computer and run binary searches card by card. <b>Part 2</b>: two trace tables. They are compulsory. No code today.</p>
+  <div class="idrow"><label>NAME<input id="who" type="text" autocomplete="off" placeholder="First name and surname"></label><label>CLASS<input id="cls" type="text" autocomplete="off" placeholder="9G"></label></div>
+  <div class="teacherbar">Teacher mode. Trace A (52): mids 5, 8, 6, 7 → found at index 7, 4 comparisons · Trace B (25): mids 5, 2, 3, 4 → not found, 4 comparisons.</div>
+</div></header>
+<main class="wrap" id="app">
+<section class="act" id="play"><header><span class="num">4</span><h2>Part 1 · Be the computer</h2><span class="pill">★★</span><span class="pill navy">PRACTICE</span><span class="badge" id="badge-play"></span></header>
+<p class="howto">The list is <b>sorted</b>. Pick a target. Then do binary search exactly like our volunteers: <b>click the mid card</b> (mid = (low + high) ÷ 2, round down), decide, and repeat. Get <b>4 searches</b> right with no mistakes to finish Part 1.</p>
+<div class="targets"><span class="lab">Target:</span><span id="tbtns"></span></div>
+<div class="cards" id="cards"></div>
+<div class="status" id="status"></div>
+<div class="decide" id="decide" hidden><button class="btn ghost" data-d="F">= Found it</button><button class="btn ghost" data-d="R">Too small → go right</button><button class="btn ghost" data-d="L">Too big → go left</button></div>
+<div class="logbox" id="log"></div>
+</section>
+<section class="act" id="traces"><header><span class="num">✓</span><h2>Part 2 · Trace tables</h2><span class="pill must">COMPULSORY</span><span class="badge" id="badge-traces"></span></header>
+<p class="howto">One row per comparison. In the <b>decision</b> column write <code>too small</code>, <code>too big</code> or <code>found</code>. In the last box write the result and the number of comparisons, e.g. <code>found at index 3, 2 comparisons</code> or <code>not found, 3 comparisons</code>.</p>
+<div id="trwrap"></div>
+<p class="howto" style="margin-top:12px">Trace B ends with low bigger than high. What does that tell the computer? Talk to your partner.</p>
+</section>
+<div class="foot"><span>Your answers save in this browser on this device.</span><button class="btn ghost" type="button" id="reset">Start again</button></div>
+</main>
+<script>
+const KEY = "y9-binary-sim-v1";
+
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let S = {}; try { S = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { S = {}; }
+let saveT; function save(){ clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 150); }
+const TEACHER = /(^|[#?&])teacher\b/.test(location.hash + location.search);
+if (TEACHER) document.body.classList.add("teacher");
+["who", "cls"].forEach(id => { const el = $("#" + id); el.value = S[id] || ""; el.addEventListener("input", () => { S[id] = el.value; save(); }); });
+const tnorm = v => { v = String(v || "").trim().toLowerCase().replace(/^"|"$/g, "").replace(/[{}]/g, "").replace(/\s*,\s*|\s+/g, " ").trim(); if (v === "-" || v === "–") v = ""; return NORM(v); };
+function traceHtml(tr){
+  const n = tr.rows.length + (tr.spare || 0);
+  let h = `<details class="trace" open><summary>${esc(tr.name)} <span class="pill must">COMPULSORY</span><span class="tbadge" id="tbadge-${tr.id}"></span></summary><div class="tbody">`
+    + `<div class="tdata">${esc(tr.data)}</div><p class="howto" style="margin:0">${tr.note} Leave a row blank if it isn't needed.</p>`
+    + `<div class="tscroll"><table class="tt"><thead><tr>${tr.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>`;
+  for (let i = 0; i < n; i++){
+    const g = (tr.given || []).includes(i);
+    h += `<tr>${tr.cols.map((c, j) => `<td>${g ? `<input type="text" value="${esc(tr.rows[i][j])}" readonly class="givencell">` : `<input type="text" id="tc-${tr.id}-${i}-${j}" data-tr="${tr.id}" spellcheck="false" autocomplete="off" aria-label="Row ${i + 1}, ${esc(c)}">`}</td>`).join("")}</tr>`;
+  }
+  h += `</tbody></table></div><div class="tout"><label for="to-${tr.id}">${esc(tr.outLabel || "Output:")}</label><input type="text" id="to-${tr.id}" data-tr="${tr.id}" spellcheck="false" autocomplete="off"></div>`
+    + `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" type="button" data-trcheck="${tr.id}">Check my trace</button></div></div></details>`;
+  return h;
+}
+function cells(tr){ const L = [], n = tr.rows.length + (tr.spare || 0);
+  for (let i = 0; i < n; i++){ if ((tr.given || []).includes(i)) continue; tr.cols.forEach((_, j) => L.push([`tc-${tr.id}-${i}-${j}`, i < tr.rows.length ? tr.rows[i][j] : ""])); }
+  L.push([`to-${tr.id}`, tr.output]); return L; }
+function checkTrace(tr, mark){ let ok = 0; const L = cells(tr), st = (S.trace || {})[tr.id] || {};
+  L.forEach(([id, ans]) => { const v = st[id] || "", good = tnorm(v) === tnorm(ans); if (good) ok++; if (mark){ const el = $("#" + id); el.classList.toggle("right", good); el.classList.toggle("wrong", !good && (v.trim() !== "" || tnorm(ans) !== "")); } });
+  return [ok, L.length]; }
+function tracesDone(){ return TRACES.every(tr => { const [a, b] = checkTrace(tr, false); return a === b; }); }
+function renderTraces(){ S.trace = S.trace || {};
+  TRACES.forEach(tr => { const st = S.trace[tr.id] || {};
+    cells(tr).forEach(([id]) => { const el = $("#" + id); if (document.activeElement !== el) el.value = st[id] || ""; });
+    const b = $("#tbadge-" + tr.id);
+    if (st._checked){ const [ok, n] = checkTrace(tr, true); b.textContent = ok === n ? "✓ Trace correct" : `${ok} of ${n} cells right`; b.className = "tbadge" + (ok === n ? " done" : ""); }
+    else { b.textContent = Object.keys(st).length ? "Not checked yet" : "Not started"; b.className = "tbadge"; } });
+  const d = tracesDone(), bt = $("#badge-traces"); bt.textContent = d ? "✓ Both traces right" : "Not finished"; bt.className = "badge" + (d ? " done" : ""); }
+document.addEventListener("input", e => { const id = e.target.dataset && e.target.dataset.tr; if (!id) return;
+  S.trace = S.trace || {}; S.trace[id] = S.trace[id] || {}; S.trace[id][e.target.id] = e.target.value; save(); });
+document.addEventListener("click", e => { const t = e.target.closest("[data-trcheck]"); if (t){ S.trace = S.trace || {}; S.trace[t.dataset.trcheck] = Object.assign(S.trace[t.dataset.trcheck] || {}, {_checked: true}); save(); renderTraces(); }
+  if (e.target.id === "reset" && confirm("Clear everything on this page?")){ S = {}; try { localStorage.removeItem(KEY); } catch (er) {} location.reload(); } });
+
+
+const A = [4, 9, 13, 21, 30, 38, 45, 52, 60, 67, 75];
+const NORM = v => { const n = v.match(/\d+/g) || [];
+  if (/not found/.test(v)) return "N-" + (n[n.length - 1] || "");
+  if (/found|equal/.test(v)) return n.length >= 2 ? `F${n[0]}-${n[1]}` : "found";
+  if (/small|right/.test(v)) return "small"; if (/big|left/.test(v)) return "big"; return v; };
+const TRACES = [
+ {id:"A", name:"Trace A · target 52", data:"nums = {4, 9, 13, 21, 30, 38, 45, 52, 60, 67, 75}   ·   indexes 0–10   ·   target: 52", note:"Row 1 is done for you.",
+  cols:["low","high","mid","nums[mid]","decision"], rows:[["0","10","5","38","too small"],["6","10","8","60","too big"],["6","7","6","45","too small"],["7","7","7","52","found"]], given:[0], spare:1,
+  outLabel:"Result:", output:"found at index 7, 4 comparisons"},
+ {id:"B", name:"Trace B · target 25", data:"nums = {4, 9, 13, 21, 30, 38, 45, 52, 60, 67, 75}   ·   indexes 0–10   ·   target: 25", note:"",
+  cols:["low","high","mid","nums[mid]","decision"], rows:[["0","10","5","38","too big"],["0","4","2","13","too small"],["3","4","3","21","too small"],["4","4","4","30","too big"]], spare:1,
+  outLabel:"Result:", output:"not found, 4 comparisons"}
+];
+$("#trwrap").innerHTML = TRACES.map(traceHtml).join("");
+const TG = [9, 75, 38, 4, 50, 21, "?"];
+let G = null;
+$("#tbtns").innerHTML = TG.map(t => `<button class="btn ghost" type="button" data-t="${t}">${t === "?" ? "Surprise me" : t}</button>`).join(" ");
+function start(t){ if (t === "?"){ const pool = [...A, 1, 25, 40, 70, 80]; t = pool[Math.floor(Math.random() * pool.length)]; }
+  G = {t: +t, lo: 0, hi: A.length - 1, mid: null, c: 0, mist: 0, open: {}, log: [], done: false}; draw("Click the card at <b>mid</b>. low = 0, high = 10."); }
+function draw(msg){ const box = $("#cards");
+  box.innerHTML = A.map((v, i) => { let cls = "c", txt = "?";
+    if (G){ if (G.open[i]){ cls += G.open[i] === "hit" ? " hit" : " mid"; txt = v; } if (i < G.lo || i > G.hi) cls += " out"; }
+    const ptr = G && !G.done ? [i === G.lo ? "LOW" : "", i === G.hi ? "HIGH" : ""].filter(Boolean).join(" ") : "";
+    const clickable = G && !G.done && G.mid === null && i >= G.lo && i <= G.hi;
+    return `<div class="cw"><span class="ix">${i}</span>${clickable ? `<button class="${cls}" type="button" data-i="${i}" aria-label="index ${i}">${txt}</button>` : `<div class="${cls}">${txt}</div>`}<span class="ptr">${ptr}</span></div>`; }).join("");
+  $("#status").innerHTML = G ? `Target <b>${G.t}</b> · comparisons so far: <b>${G.c}</b>. ${msg || ""}` : "Pick a target to start.";
+  $("#decide").hidden = !(G && G.mid !== null && !G.done);
+  $("#log").textContent = G ? G.log.join("\n") : "";
+  const w = S.wins || 0; $("#badge-play").textContent = w >= 4 ? "✓ Part 1 done" : `${w} of 4 perfect searches`; $("#badge-play").className = "badge" + (w >= 4 ? " done" : ""); }
+document.addEventListener("click", e => {
+  const tb = e.target.closest("[data-t]"); if (tb){ start(tb.dataset.t); return; }
+  const cb = e.target.closest("[data-i]"); if (cb && G){ const i = +cb.dataset.i, m = Math.floor((G.lo + G.hi) / 2);
+    if (i !== m){ G.mist++; draw(`<span style="color:var(--bad)">Not quite. mid = (${G.lo} + ${G.hi}) ÷ 2 = ${((G.lo + G.hi) / 2)}${(G.lo + G.hi) % 2 ? ", round down" : ""}.</span>`); return; }
+    G.mid = m; G.c++; G.open[m] = "mid"; draw(`nums[${m}] is <b>${A[m]}</b>. Compare it with ${G.t}.`); return; }
+  const db = e.target.closest("[data-d]"); if (db && G && G.mid !== null){ const v = A[G.mid], d = db.dataset.d, want = v === G.t ? "F" : v < G.t ? "R" : "L";
+    if (d !== want){ G.mist++; draw(`<span style="color:var(--bad)">Look again: is ${v} equal to, smaller than or bigger than ${G.t}?</span>`); return; }
+    G.log.push(`low ${G.lo}, high ${G.hi} → mid ${G.mid} → ${v} ${want === "F" ? "= found" : want === "R" ? "too small → low = " + (G.mid + 1) : "too big → high = " + (G.mid - 1)}`);
+    if (want === "F"){ G.open[G.mid] = "hit"; G.done = true; return finish(`<span class="score">Found at index ${G.mid} after ${G.c} comparison${G.c > 1 ? "s" : ""}.</span>`); }
+    if (want === "R") G.lo = G.mid + 1; else G.hi = G.mid - 1; G.mid = null;
+    if (G.lo > G.hi){ G.done = true; G.log.push(`low ${G.lo} > high ${G.hi}: nobody left`); return finish(`<span class="score">Not found after ${G.c} comparisons: low has passed high.</span>`); }
+    draw(`Now low = ${G.lo}, high = ${G.hi}. Click the new mid.`); }
+});
+function finish(msg){ const lin = A.indexOf(G.t) === -1 ? A.length : A.indexOf(G.t) + 1;
+  if (!G.mist){ S.wins = (S.wins || 0) + 1; save(); }
+  draw(msg + ` Linear search would need ${lin}. ` + (G.mist ? `(${G.mist} mistake${G.mist > 1 ? "s" : ""}: try another one perfectly.)` : "✓ Perfect search.")); }
+renderTraces(); draw();
+
+</script></body></html>
